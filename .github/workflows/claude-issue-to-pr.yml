@@ -1,0 +1,31 @@
+name: Claude Issue to PR
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+jobs:
+  implement:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Read the issue description and the comment that triggered this workflow.
+            Implement the requested changes.
+            Create a new branch, commit your changes, and open a pull request.
+            Reference the issue number in the PR description.
+            If the request is unclear or too large, post a comment explaining what
+            clarification you need instead of implementing.

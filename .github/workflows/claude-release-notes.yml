@@ -1,0 +1,28 @@
+name: Claude Release Notes
+
+on:
+  release:
+    types: [created]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Generate release notes for this release.
+            Compare the current tag with the previous tag.
+            Categorise changes into: Features, Bug Fixes, Performance, Breaking Changes, and Other.
+            Write each entry in plain language that a user (not a developer) can understand.
+            Include the PR number for each change where available.
+            Update the release body on GitHub with the generated notes.

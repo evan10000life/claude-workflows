@@ -1,0 +1,32 @@
+name: Claude Docs Update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/api/**"
+      - "src/lib/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Compare the current commit with the previous commit.
+            Identify any changes to public APIs, function signatures, or behaviour.
+            Update the corresponding documentation files in the docs/ directory.
+            If new APIs were added, create new documentation pages following the
+            existing format.
+            Commit your changes and open a PR titled "docs: update for recent API changes".

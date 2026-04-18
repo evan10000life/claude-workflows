@@ -1,0 +1,33 @@
+name: Claude Test Generation
+
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - "src/**"
+      - "!src/**/*.test.*"
+      - "!src/**/*.spec.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Analyse the new or modified source files in this PR.
+            For each file that lacks corresponding test coverage, write tests.
+            Follow the existing test patterns in the repository.
+            Use the same testing framework already in use.
+            Commit the tests to this branch.
+            Post a comment summarising what tests were added and what they cover.

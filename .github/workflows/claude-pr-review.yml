@@ -1,0 +1,48 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+  workflow_dispatch:
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this pull request thoroughly. Focus on:
+            1. Logic errors and potential bugs
+            2. Security vulnerabilities (SQL injection, XSS, auth bypasses)
+            3. Performance issues (N+1 queries, unnecessary allocations, blocking calls)
+            4. Error handling gaps
+            5. API contract changes that could break clients
+
+            Format your review as:
+            ## Summary
+            One paragraph overview of the changes.
+
+            ## Issues Found
+            List each issue with file path, line number, severity (critical/warning/suggestion), and explanation.
+
+            ## Positive Notes
+            Highlight anything done particularly well.
+
+            Do NOT comment on style, formatting, or naming unless it creates a genuine readability problem.
